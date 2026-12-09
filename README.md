@@ -11,7 +11,7 @@ In Metanode v0.1 you:
 
 You don't need to serve public RPC. Apps reach the network through light clients.
 
-v0.1 ships in Fellowship runtimes 2.7.2, planned to be enacted on Polkadot on **4 Jan 2027**. Use Polkadot SDK
+v0.1 ships in Fellowship runtimes 2.8.0, planned to be enacted on Polkadot on **4 Jan 2027**. Use Polkadot SDK
 `stable2612` or later for every binary. You can set up and sync your nodes now, but register collator keys only after
 the upgrade is enacted. The [setup guide](operators/setup.md#timing-for-v01) explains why.
 

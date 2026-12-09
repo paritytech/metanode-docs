@@ -26,7 +26,7 @@ Before you start, check your machines against the [hardware requirements](hardwa
 
 ### Timing for v0.1
 
-Metanode v0.1 ships in Fellowship runtimes 2.7.2 and is planned to be enacted on Polkadot on **4 Jan 2027**, if the
+Metanode v0.1 ships in Fellowship runtimes 2.8.0 and is planned to be enacted on Polkadot on **4 Jan 2027**, if the
 referendum passes.
 
 - **Now:** set up the nodes in this guide and let the collators sync.
