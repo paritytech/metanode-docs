@@ -90,7 +90,8 @@ see [Run a Validator Using Systemd](https://docs.polkadot.com/node-infrastructur
 
 - Generate [session keys](https://docs.polkadot.com/node-infrastructure/run-a-validator/onboarding-and-offboarding/key-management/#set-session-keys)
   with `author_rotateKeysWithOwner`, sent to the local unsafe endpoint at `http://localhost:9945`, and register them
-  with `stakingRcClient.setKeys` on Asset Hub.
+  with `stakingRcClient.setKeys` on Asset Hub. A `StakingOperator` proxy can do this, but not the collator
+  `session.setKeys` below.
 - Once the node is
   synced, [bond DOT](https://docs.polkadot.com/node-infrastructure/run-a-validator/onboarding-and-offboarding/start-validating/#bond-dot)
   and [activate the validator](https://docs.polkadot.com/node-infrastructure/run-a-validator/onboarding-and-offboarding/start-validating/#activate-using-polkadotjs-apps)
@@ -185,6 +186,10 @@ in [RPC configurations](https://docs.polkadot.com/node-infrastructure/run-a-node
   by submitting `session.setKeys` on the parachain with your validator's stash account. This makes your validator
   eligible. Whether it collates in an era depends on the cap and the draw, see
   [Timing for v0.1](#timing-for-v01).
+  - On Asset Hub a `Staking`, `NonTransfer` or `Any` proxy can submit it, a `StakingOperator` proxy can't. People
+    Chain has no staking proxy types, so use the stash or a `NonTransfer` or `Any` proxy. Bulletin has no proxies,
+    so sign with the stash. This may change: letting a `StakingOperator` proxy set collator keys is under
+    discussion.
 - Check that WebRTC is reachable: look for `WebRTC certhash: uEi...` in the startup logs and run the STUN probe from
   the [WebRTC guide](https://github.com/paritytech/polkadot-sdk/blob/master/docs/sdk/src/guides/webrtc.md) from another
   machine.
