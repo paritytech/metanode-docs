@@ -90,7 +90,8 @@ see [Run a Validator Using Systemd](https://docs.polkadot.com/node-infrastructur
 
 - Generate [session keys](https://docs.polkadot.com/node-infrastructure/run-a-validator/onboarding-and-offboarding/key-management/#set-session-keys)
   with `author_rotateKeysWithOwner`, sent to the local unsafe endpoint at `http://localhost:9945`, and register them
-  with `stakingRcClient.setKeys` on Asset Hub.
+  with `stakingRcClient.setKeys` on Asset Hub. A `StakingOperator` proxy can do this, and also the collator
+  `session.setKeys` below.
 - Once the node is
   synced, [bond DOT](https://docs.polkadot.com/node-infrastructure/run-a-validator/onboarding-and-offboarding/start-validating/#bond-dot)
   and [activate the validator](https://docs.polkadot.com/node-infrastructure/run-a-validator/onboarding-and-offboarding/start-validating/#activate-using-polkadotjs-apps)
@@ -185,6 +186,15 @@ in [RPC configurations](https://docs.polkadot.com/node-infrastructure/run-a-node
   by submitting `session.setKeys` on the parachain with your validator's stash account. This makes your validator
   eligible. Whether it collates in an era depends on the cap and the draw, see
   [Timing for v0.1](#timing-for-v01).
+  - A `StakingOperator` proxy can submit `session.setKeys` and `session.purgeKeys` on all three chains, also in a
+    `utility` batch ([polkadot-fellows/runtimes#1415](https://github.com/polkadot-fellows/runtimes/pull/1415)).
+    A `Staking` proxy can do the same.
+  - On People Chain and Bulletin the stash adds the proxy once per chain. Either it adds the `StakingOperator`
+    proxy directly, or it adds a `Staking` proxy, which can then add, replace or remove the `StakingOperator` proxy
+    without the stash signing again.
+  - A stash that is a pure proxy can't sign on People Chain or Bulletin. Its controller sends an XCM from Asset Hub
+    that teleports DOT for fees, aliases to the same account on the target chain and calls `proxy.addProxy` there.
+    The proxy then works directly.
 - Check that WebRTC is reachable: look for `WebRTC certhash: uEi...` in the startup logs and run the STUN probe from
   the [WebRTC guide](https://github.com/paritytech/polkadot-sdk/blob/master/docs/sdk/src/guides/webrtc.md) from another
   machine.
