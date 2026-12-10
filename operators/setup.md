@@ -90,8 +90,8 @@ see [Run a Validator Using Systemd](https://docs.polkadot.com/node-infrastructur
 
 - Generate [session keys](https://docs.polkadot.com/node-infrastructure/run-a-validator/onboarding-and-offboarding/key-management/#set-session-keys)
   with `author_rotateKeysWithOwner`, sent to the local unsafe endpoint at `http://localhost:9945`, and register them
-  with `stakingRcClient.setKeys` on Asset Hub. A `StakingOperator` proxy can do this, but not the collator
-  `session.setKeys` below.
+  with `stakingRcClient.setKeys` on Asset Hub. A `StakingOperator` proxy can do this. From runtime 2.8.0 it can also
+  submit the collator `session.setKeys` below.
 - Once the node is
   synced, [bond DOT](https://docs.polkadot.com/node-infrastructure/run-a-validator/onboarding-and-offboarding/start-validating/#bond-dot)
   and [activate the validator](https://docs.polkadot.com/node-infrastructure/run-a-validator/onboarding-and-offboarding/start-validating/#activate-using-polkadotjs-apps)
@@ -186,14 +186,16 @@ in [RPC configurations](https://docs.polkadot.com/node-infrastructure/run-a-node
   by submitting `session.setKeys` on the parachain with your validator's stash account. This makes your validator
   eligible. Whether it collates in an era depends on the cap and the draw, see
   [Timing for v0.1](#timing-for-v01).
-  - On Asset Hub a `Staking`, `NonTransfer` or `Any` proxy can submit it, a `StakingOperator` proxy can't. People
-    Chain has no staking proxy types, so use the stash or a `NonTransfer` or `Any` proxy. Bulletin has no proxies,
-    so sign with the stash.
+  - From runtime 2.8.0 ([polkadot-fellows/runtimes#1415](https://github.com/polkadot-fellows/runtimes/pull/1415))
+    a `StakingOperator` proxy can submit `session.setKeys` and `session.purgeKeys` on all three chains. People
+    Chain and Bulletin get the `Staking` and `StakingOperator` proxy types, and Bulletin gets proxies. A `Staking`
+    proxy can add or replace the `StakingOperator` proxy without the stash signing again.
+  - Before 2.8.0, on Asset Hub a `Staking`, `NonTransfer` or `Any` proxy can submit it, a `StakingOperator` proxy
+    can't. People Chain has no staking proxy types, so use the stash or a `NonTransfer` or `Any` proxy. Bulletin
+    has no proxies, so sign with the stash.
   - A stash that is a pure proxy can't sign on People Chain or Bulletin. Its controller sends an XCM from Asset Hub
     that teleports DOT for fees, aliases to the same account on the target chain and calls `session.setKeys` there.
-    On People Chain the same XCM can add a proxy instead, which then works directly.
-  - This may change: `StakingOperator` and `Staking` proxies that can set collator keys on all three chains, and
-    a proxy pallet on Bulletin, are under discussion. The scope for runtime 2.8.0 is still to be confirmed.
+    On People Chain, and on Bulletin from 2.8.0, the same XCM can add a proxy instead, which then works directly.
 - Check that WebRTC is reachable: look for `WebRTC certhash: uEi...` in the startup logs and run the STUN probe from
   the [WebRTC guide](https://github.com/paritytech/polkadot-sdk/blob/master/docs/sdk/src/guides/webrtc.md) from another
   machine.
