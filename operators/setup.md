@@ -188,8 +188,12 @@ in [RPC configurations](https://docs.polkadot.com/node-infrastructure/run-a-node
   [Timing for v0.1](#timing-for-v01).
   - On Asset Hub a `Staking`, `NonTransfer` or `Any` proxy can submit it, a `StakingOperator` proxy can't. People
     Chain has no staking proxy types, so use the stash or a `NonTransfer` or `Any` proxy. Bulletin has no proxies,
-    so sign with the stash. This may change: letting a `StakingOperator` proxy set collator keys is under
-    discussion.
+    so sign with the stash.
+  - A stash that is a pure proxy can't sign on People Chain or Bulletin. Its controller sends an XCM from Asset Hub
+    that teleports DOT for fees, aliases to the same account on the target chain and calls `session.setKeys` there.
+    On People Chain the same XCM can add a proxy instead, which then works directly.
+  - This may change: `StakingOperator` and `Staking` proxies that can set collator keys on all three chains, and
+    a proxy pallet on Bulletin, are under discussion. The scope for runtime 2.8.0 is still to be confirmed.
 - Check that WebRTC is reachable: look for `WebRTC certhash: uEi...` in the startup logs and run the STUN probe from
   the [WebRTC guide](https://github.com/paritytech/polkadot-sdk/blob/master/docs/sdk/src/guides/webrtc.md) from another
   machine.
