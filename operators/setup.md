@@ -70,6 +70,7 @@ then [verify the installation](https://docs.polkadot.com/node-infrastructure/run
 
 ```bash
 polkadot --validator \
+  --sync=warp \
   --name="INSERT_NODE_NAME" \
   --base-path=/var/lib/polkadot-validator \
   --node-key-file=/var/lib/polkadot-validator/node.key \
@@ -77,6 +78,8 @@ polkadot --validator \
   --experimental-rpc-endpoint="listen-addr=127.0.0.1:9944,methods=safe" \
   --experimental-rpc-endpoint="listen-addr=127.0.0.1:9945,methods=unsafe,cors=http://localhost:9945"
 ```
+
+`--sync=warp` is much faster than a full sync of the relay chain, which can take a day or more.
 
 The node runs two RPC servers. `9944` allows only safe methods and is the one your collators read relay chain data
 from. `9945` allows unsafe methods for key rotation, listens on localhost only and must never be proxied. The endpoint
@@ -88,14 +91,15 @@ see [Run a Validator Using Systemd](https://docs.polkadot.com/node-infrastructur
 
 #### After the first start
 
-- Generate [session keys](https://docs.polkadot.com/node-infrastructure/run-a-validator/onboarding-and-offboarding/key-management/#set-session-keys)
-  with `author_rotateKeysWithOwner`, sent to the local unsafe endpoint at `http://localhost:9945`, and register them
-  with `stakingRcClient.setKeys` on Asset Hub. A `StakingOperator` proxy can do this, and also the collator
-  `session.setKeys` below.
 - Once the node is
   synced, [bond DOT](https://docs.polkadot.com/node-infrastructure/run-a-validator/onboarding-and-offboarding/start-validating/#bond-dot)
   and [activate the validator](https://docs.polkadot.com/node-infrastructure/run-a-validator/onboarding-and-offboarding/start-validating/#activate-using-polkadotjs-apps)
   in Polkadot.js Apps with "Bond & Validate".
+- Then generate [session keys](https://docs.polkadot.com/node-infrastructure/run-a-validator/onboarding-and-offboarding/key-management/#set-session-keys)
+  with `author_rotateKeysWithOwner`, sent to the local unsafe endpoint at `http://localhost:9945`, and register them
+  with `stakingRcClient.setKeys` on Asset Hub. For a stash that isn't a validator yet, `setKeys` fails
+  with `NotValidator`, so bond and validate first. A `StakingOperator` proxy can do this, and also the collator
+  `session.setKeys` below.
 - If your collators run on other machines, they need to reach `9944`. Put an SSL proxy (nginx or Apache) in front
   of `localhost:9944`, as
   in [Set Up Secure WebSocket](https://docs.polkadot.com/node-infrastructure/run-a-node/relay-chain/secure-wss/), and
@@ -143,6 +147,8 @@ Use `stable2612` or later, the release Metanode v0.1 is built on.
 ```bash
 /usr/local/bin/polkadot-parachain \
   --collator \
+  --authoring=slot-based \
+  --sync=warp \
   --chain=/var/lib/polkadot-asset-hub-collator/chain-spec.json \
   --base-path=/var/lib/polkadot-asset-hub-collator \
   --port=30334 \
@@ -168,6 +174,11 @@ on the validator's machine, or the validator's private WSS endpoint, for example
 it runs on another machine. The flag accepts several URLs and fails over to the next one in order. Without it, the
 collator starts an embedded relay chain node and syncs its own copy of the relay chain database. That copy takes extra
 disk space for no benefit, since the validator already has the data.
+
+`--authoring=slot-based` is required: Asset Hub, People Chain and Bulletin build one relay block behind the tip, and the
+default `lookahead` authoring can't author there (each turn fails with `InvalidNumberOfDescendants`).
+
+`--sync=warp` syncs the parachain in minutes instead of hours.
 
 `--disable-webrtc` after `--` turns off WebRTC on the collator's relay chain node only, because your validator already
 serves WebRTC for the relay chain. The parachain side keeps WebRTC on, so light clients can reach the collator over UDP.
